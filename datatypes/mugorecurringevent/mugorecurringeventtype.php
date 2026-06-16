@@ -24,6 +24,9 @@ class MugoRecurringEventType extends eZDataType
      */
     function storeObjectAttribute( $contentObjectAttribute )
     {
+        $content = $contentObjectAttribute->content();
+        $contentObjectAttribute->setAttribute( 'data_text', $content );
+
         return true;
     }
 
@@ -128,6 +131,12 @@ class MugoRecurringEventType extends eZDataType
             }
         }
 
+        $contentObjectAttribute->setContent(
+            $contentObjectAttribute->attribute( 'id' ) .
+            '_' .
+            $contentObjectAttribute->attribute( 'version' )
+        );
+
         return true;
     }
 
@@ -214,6 +223,7 @@ class MugoRecurringEventType extends eZDataType
             // TODO: prevent the duplicates from being created in the first place
             if( !empty( $events ) )
             {
+                // START TODO: Review this block
                 $existingMugoCalendarPersistentObjects = MugoCalendarPersistentObject::fetchListByAttribute(
                     $contentObjectAttribute->attribute( 'id' ),
                     $contentObjectAttribute->attribute( 'version' )
@@ -226,6 +236,7 @@ class MugoRecurringEventType extends eZDataType
                         $entry->remove();
                     }
                 }
+                // END TODO
                 foreach( $events as $event )
                 {
                     $event->createNewVersion(
@@ -233,6 +244,24 @@ class MugoRecurringEventType extends eZDataType
                         $contentObjectAttribute->attribute( 'id' )
                     );
                 }
+            }
+            $contentObjectID = $contentObjectAttribute->attribute( 'contentobject_id' );
+            $originalContentObjectID = $originalContentObjectAttribute->attribute( 'contentobject_id' );
+            $languageMask = $contentObjectAttribute->attribute( 'language_id' ) & ~1;
+            $originalLanguageMask = $originalContentObjectAttribute->attribute( 'language_id' ) & ~1;
+
+            // Case when content object was copied or when new translation has been added to the existing one
+            if ( ( $contentObjectID != $originalContentObjectID )
+                    || ( ( $contentObjectID == $originalContentObjectID )
+                       && ( $languageMask != $originalLanguageMask )
+                            && ( $contentObjectAttribute->attribute( 'can_translate' ) ) ) )
+            {
+                $contentObjectAttribute->setContent(
+                    $contentObjectAttribute->attribute( 'id' ) .
+                    '_' .
+                    $contentObjectAttribute->attribute( 'version' )
+                );
+                $contentObjectAttribute->store();
             }
         }
 
