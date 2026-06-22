@@ -143,7 +143,7 @@
         <script>
         $( '#ezp-attribute-id-{$attribute.id} .exception' ).mugoexceptionevent(
             {ldelim}
-                data: {json_encode( $content )},
+                data: {$content|json_encode_mugocalendar()},
                 timeStep: '{$timeStep}',
             {rdelim});
         </script>
@@ -324,7 +324,7 @@
         <script>
             $( '#ezp-attribute-id-{$attribute.id}' ).mugorecurringevent(
                 {ldelim}
-                    events: {json_encode( $content )},
+                    events: {$content|json_encode_mugocalendar()},
                     timeStep: '{$timeStep}',
                 {rdelim});
         </script>

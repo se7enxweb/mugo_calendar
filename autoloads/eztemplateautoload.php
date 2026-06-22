@@ -11,5 +11,6 @@ $eZTemplateOperatorArray[] = array(
     'operator_names' => array(
         'datetime_modify',
         'is_exception', // probably needs a more concrete name is_calendar_exception
+        'json_encode_mugocalendar',
     )
 );
