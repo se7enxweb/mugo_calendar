@@ -18,3 +18,5 @@ with calendar events in context of this content class.
 ## Feature ideas
 * Allow user to specify how many instances he wants for a recurring event
 * Yearly recurrence
+
+**Official status:** Officially Approved for Exponential 6.
